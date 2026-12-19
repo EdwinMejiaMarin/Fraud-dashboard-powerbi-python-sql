@@ -1,3 +1,0 @@
-modelo,roc_auc_validacion,pr_auc_validacion,roc_auc_test,pr_auc_test,umbral_f1_val,umbral_recall80_val,recall_test_f1,precision_test_f1,f1_test,alertas_test,tasa_alerta_test_pct
-Regresion Logistica,0.9976,0.6477,0.9986,0.7012,0.998283,0.997522,0.7757,0.5845,0.6667,1805,0.2322
-HistGradientBoosting,0.9981,0.6234,0.9985,0.6752,0.979889,0.961311,0.6824,0.6895,0.6859,1346,0.1732

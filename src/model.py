@@ -49,9 +49,8 @@ from src.config import (
     DIM_USERS_CSV,
     FIGURES_DIR,
     MODELS_DIR,
-    REPORTS_DIR,
+    RESULTADOS_DIR,
     SEED,
-    TABLES_DIR,
     TRANSACTIONS_PARQUET,
 )
 
@@ -191,22 +190,25 @@ def load_splits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     log.info("Extrayendo conjuntos temporales (puede tardar ~1 min)...")
     train = con.execute(
         f"""
-        SELECT * FROM features WHERE txn_date < TIMESTAMP '2018-01-01' AND is_fraud = 1
-        UNION ALL
-        (
-            SELECT * FROM features
-            WHERE txn_date < TIMESTAMP '2018-01-01' AND is_fraud = 0
-            ORDER BY hash(id, {SEED})
-            LIMIT {N_TRAIN_NEGATIVES}
+        SELECT * FROM (
+            SELECT * FROM features WHERE txn_date < TIMESTAMP '2018-01-01' AND is_fraud = 1
+            UNION ALL
+            (
+                SELECT * FROM features
+                WHERE txn_date < TIMESTAMP '2018-01-01' AND is_fraud = 0
+                ORDER BY hash(id, {SEED})
+                LIMIT {N_TRAIN_NEGATIVES}
+            )
         )
+        ORDER BY id
         """
     ).fetchdf()
     val = con.execute(
         "SELECT * FROM features WHERE txn_date >= TIMESTAMP '2018-01-01' "
-        "AND txn_date < TIMESTAMP '2019-01-01'"
+        "AND txn_date < TIMESTAMP '2019-01-01' ORDER BY id"
     ).fetchdf()
     test = con.execute(
-        "SELECT * FROM features WHERE txn_date >= TIMESTAMP '2019-01-01'"
+        "SELECT * FROM features WHERE txn_date >= TIMESTAMP '2019-01-01' ORDER BY id"
     ).fetchdf()
     con.close()
     for name, df in (("train", train), ("validacion", val), ("test", test)):
@@ -425,7 +427,7 @@ def plot_model_figures(
 
 def main() -> None:
     t0 = time.time()
-    TABLES_DIR.mkdir(parents=True, exist_ok=True)
+    RESULTADOS_DIR.mkdir(parents=True, exist_ok=True)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
     train, val, test = load_splits()
@@ -524,7 +526,7 @@ def main() -> None:
         .reset_index(drop=True)
     )
     importance[["variable", "variable_codigo", "importancia_media", "importancia_std"]].to_csv(
-        TABLES_DIR / "importancia_variables.csv", index=False, encoding="utf-8", lineterminator="\n"
+        RESULTADOS_DIR / "importancia_variables.csv", index=False, encoding="utf-8", lineterminator="\n"
     )
     log.info("  Importancia calculada en %.1fs", time.time() - t3)
 
@@ -540,7 +542,7 @@ def main() -> None:
             row.update(res[key])
             rows.append(row)
     thresholds_df = pd.DataFrame(rows)
-    thresholds_df.to_csv(TABLES_DIR / "umbrales_modelo.csv", index=False, encoding="utf-8", lineterminator="\n")
+    thresholds_df.to_csv(RESULTADOS_DIR / "umbrales_modelo.csv", index=False, encoding="utf-8", lineterminator="\n")
 
     comparison = pd.DataFrame(
         [
@@ -561,9 +563,9 @@ def main() -> None:
             for name, res in results.items()
         ]
     )
-    comparison.to_csv(TABLES_DIR / "comparacion_modelos.csv", index=False, encoding="utf-8", lineterminator="\n")
+    comparison.to_csv(RESULTADOS_DIR / "comparacion_modelos.csv", index=False, encoding="utf-8", lineterminator="\n")
 
-    # Predicciones del mejor modelo en test para distribución de scores y Streamlit
+    # Predicciones del mejor modelo en test para distribución de scores
     p_test_best = p_test_lr if mejor == "Regresion Logistica" else p_test_hgb
     p_val_best = p_val_lr if mejor == "Regresion Logistica" else p_val_hgb
 
@@ -573,7 +575,7 @@ def main() -> None:
         counts, edges = np.histogram(p_test_best[mask], bins=bins)
         for c, lo, hi in zip(counts, edges[:-1], edges[1:]):
             hist_rows.append({"clase": label, "bin_inicio": round(float(lo), 2), "bin_fin": round(float(hi), 2), "transacciones": int(c)})
-    pd.DataFrame(hist_rows).to_csv(TABLES_DIR / "distribucion_scores.csv", index=False, encoding="utf-8", lineterminator="\n")
+    pd.DataFrame(hist_rows).to_csv(RESULTADOS_DIR / "distribucion_scores.csv", index=False, encoding="utf-8", lineterminator="\n")
 
     # --- Figuras ---
     plot_model_figures(
@@ -600,7 +602,7 @@ def main() -> None:
         "importancia_variables": importance[["variable", "variable_codigo", "importancia_media", "importancia_std"]].to_dict(orient="records"),
         "iteraciones_hgb": int(hgb_model.n_iter_),
     }
-    out_json = REPORTS_DIR / "metrics_modelo.json"
+    out_json = RESULTADOS_DIR / "metrics_modelo.json"
     out_json.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
 
     joblib.dump(lr_model, MODELS_DIR / "fraude_logistica.joblib")

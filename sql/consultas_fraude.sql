@@ -1,7 +1,8 @@
 /* =========================================================================
-   Script: 04_consultas_analiticas.sql
-   Consultas de negocio sobre el data warehouse FraudAnalytics (SQL Server).
-   Ejecutar: sqlcmd -S .\SQLEXPRESS -E -C -d FraudAnalytics -i sql\sqlserver\04_consultas_analiticas.sql
+   Consultas de negocio sobre la base FraudAnalytics (SQL Server).
+   Requiere las tablas dbo.fact_transactions, dbo.dim_channel, dbo.dim_mcc,
+   dbo.dim_cards y dbo.dim_users (ver README).
+   Ejecutar: sqlcmd -S .\SQLEXPRESS -E -C -d FraudAnalytics -i sql\consultas_fraude.sql
    ========================================================================= */
 
 USE FraudAnalytics;

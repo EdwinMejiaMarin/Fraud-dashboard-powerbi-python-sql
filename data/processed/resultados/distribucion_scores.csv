@@ -1,0 +1,101 @@
+clase,bin_inicio,bin_fin,transacciones
+No fraude,0.0,0.02,295442
+No fraude,0.02,0.04,99553
+No fraude,0.04,0.06,79258
+No fraude,0.06,0.08,56025
+No fraude,0.08,0.1,36338
+No fraude,0.1,0.12,24501
+No fraude,0.12,0.14,16900
+No fraude,0.14,0.16,13149
+No fraude,0.16,0.18,10989
+No fraude,0.18,0.2,9951
+No fraude,0.2,0.22,9294
+No fraude,0.22,0.24,8827
+No fraude,0.24,0.26,8275
+No fraude,0.26,0.28,7724
+No fraude,0.28,0.3,7345
+No fraude,0.3,0.32,6830
+No fraude,0.32,0.34,6436
+No fraude,0.34,0.36,5947
+No fraude,0.36,0.38,5461
+No fraude,0.38,0.4,4859
+No fraude,0.4,0.42,4603
+No fraude,0.42,0.44,4259
+No fraude,0.44,0.46,3847
+No fraude,0.46,0.48,3584
+No fraude,0.48,0.5,3322
+No fraude,0.5,0.52,3195
+No fraude,0.52,0.54,2762
+No fraude,0.54,0.56,2351
+No fraude,0.56,0.58,2132
+No fraude,0.58,0.6,1891
+No fraude,0.6,0.62,1762
+No fraude,0.62,0.64,1610
+No fraude,0.64,0.66,1437
+No fraude,0.66,0.68,1236
+No fraude,0.68,0.7,1194
+No fraude,0.7,0.72,1127
+No fraude,0.72,0.74,1016
+No fraude,0.74,0.76,962
+No fraude,0.76,0.78,895
+No fraude,0.78,0.8,856
+No fraude,0.8,0.82,910
+No fraude,0.82,0.84,932
+No fraude,0.84,0.86,1163
+No fraude,0.86,0.88,1249
+No fraude,0.88,0.9,1476
+No fraude,0.9,0.92,2175
+No fraude,0.92,0.94,2896
+No fraude,0.94,0.96,2803
+No fraude,0.96,0.98,1595
+No fraude,0.98,1.0,3635
+Fraude,0.0,0.02,0
+Fraude,0.02,0.04,0
+Fraude,0.04,0.06,0
+Fraude,0.06,0.08,0
+Fraude,0.08,0.1,0
+Fraude,0.1,0.12,0
+Fraude,0.12,0.14,0
+Fraude,0.14,0.16,0
+Fraude,0.16,0.18,0
+Fraude,0.18,0.2,0
+Fraude,0.2,0.22,0
+Fraude,0.22,0.24,0
+Fraude,0.24,0.26,0
+Fraude,0.26,0.28,0
+Fraude,0.28,0.3,0
+Fraude,0.3,0.32,0
+Fraude,0.32,0.34,0
+Fraude,0.34,0.36,0
+Fraude,0.36,0.38,0
+Fraude,0.38,0.4,0
+Fraude,0.4,0.42,0
+Fraude,0.42,0.44,0
+Fraude,0.44,0.46,0
+Fraude,0.46,0.48,0
+Fraude,0.48,0.5,0
+Fraude,0.5,0.52,0
+Fraude,0.52,0.54,0
+Fraude,0.54,0.56,1
+Fraude,0.56,0.58,0
+Fraude,0.58,0.6,0
+Fraude,0.6,0.62,0
+Fraude,0.62,0.64,0
+Fraude,0.64,0.66,1
+Fraude,0.66,0.68,0
+Fraude,0.68,0.7,0
+Fraude,0.7,0.72,0
+Fraude,0.72,0.74,0
+Fraude,0.74,0.76,0
+Fraude,0.76,0.78,2
+Fraude,0.78,0.8,0
+Fraude,0.8,0.82,4
+Fraude,0.82,0.84,5
+Fraude,0.84,0.86,9
+Fraude,0.86,0.88,7
+Fraude,0.88,0.9,6
+Fraude,0.9,0.92,1
+Fraude,0.92,0.94,2
+Fraude,0.94,0.96,6
+Fraude,0.96,0.98,48
+Fraude,0.98,1.0,1268

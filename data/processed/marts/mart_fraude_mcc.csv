@@ -16,8 +16,8 @@ mcc,categoria,etiquetadas,fraudes,tasa_fraude_pct,monto_fraudulento,ticket_prome
 5045,"Computers, Computer Peripheral Equipment",1883,204.0,10.8338,25615.11,125.56
 5712,"Furniture, Home Furnishings, and Equipment Stores",2600,170.0,6.5385,56989.45,335.23
 5541,Service Stations,955123,168.0,0.0176,5823.54,34.66
-4411,Cruise Lines,276,165.0,59.7826,185946.78,1126.95
 4214,Motor Freight Carriers and Trucking,66744,165.0,0.2472,2052.61,12.44
+4411,Cruise Lines,276,165.0,59.7826,185946.78,1126.95
 4722,Travel Agencies,21457,162.0,0.755,16134.13,99.59
 4814,Telecommunication Services,146244,162.0,0.1108,33625.04,207.56
 3722,Passenger Railways,10414,151.0,1.45,19976.44,132.29
@@ -37,12 +37,12 @@ mcc,categoria,etiquetadas,fraudes,tasa_fraude_pct,monto_fraudulento,ticket_prome
 4112,Passenger Railways,1463,87.0,5.9467,7266.71,83.53
 5932,Antique Shops,3977,86.0,2.1624,5258.09,61.14
 7801,"Athletic Fields, Commercial Sports",11798,84.0,0.712,7622.05,90.74
+7011,"Lodging - Hotels, Motels, Resorts",11150,81.0,0.7265,13190.92,162.85
 3596,Miscellaneous Machinery and Parts Manufacturing,9538,81.0,0.8492,3337.56,41.2
 3730,Ship Chandlers,9594,81.0,0.8443,6156.78,76.01
-7011,"Lodging - Hotels, Motels, Resorts",11150,81.0,0.7265,13190.92,162.85
 3780,Computer Network Services,9699,80.0,0.8248,6606.25,82.58
-3771,Railroad Passenger Transport,9529,78.0,0.8186,7644.9,98.01
 5970,"Artist Supply Stores, Craft Shops",45281,78.0,0.1723,1870.63,23.98
+3771,Railroad Passenger Transport,9529,78.0,0.8186,7644.9,98.01
 5733,Music Stores - Musical Instruments,204,76.0,37.2549,7562.26,99.5
 5977,Cosmetic Stores,4397,74.0,1.683,5953.82,80.46
 5251,Hardware Stores,23807,72.0,0.3024,4590.24,63.75
@@ -55,8 +55,8 @@ mcc,categoria,etiquetadas,fraudes,tasa_fraude_pct,monto_fraudulento,ticket_prome
 3405,Ironwork,5333,49.0,0.9188,1105.25,22.56
 9402,Postal Services - Government Only,66439,47.0,0.0707,408.42,8.69
 4131,Bus Lines,1506,45.0,2.988,1683.78,37.42
-5942,Book Stores,155782,42.0,0.027,1609.54,38.32
 3395,Welding Repair,5491,42.0,0.7649,3015.48,71.8
+5942,Book Stores,155782,42.0,0.027,1609.54,38.32
 4511,Airlines,1913,38.0,1.9864,7169.67,188.68
 3000,Steelworks,2039,37.0,1.8146,6720.21,181.63
 3393,Heat Treating Metal Services,5387,35.0,0.6497,1112.85,31.8
@@ -65,27 +65,27 @@ mcc,categoria,etiquetadas,fraudes,tasa_fraude_pct,monto_fraudulento,ticket_prome
 5533,Automotive Parts and Accessories Stores,802,29.0,3.616,14905.14,513.97
 3001,Steel Products Manufacturing,2062,25.0,1.2124,5481.97,219.28
 3144,Floor Covering Stores,222,23.0,10.3604,6643.92,288.87
-3005,Miscellaneous Metal Fabrication,256,22.0,8.5938,6943.78,315.63
 3009,Fabricated Structural Metal Products,273,22.0,8.0586,6234.74,283.4
+3005,Miscellaneous Metal Fabrication,256,22.0,8.5938,6943.78,315.63
 3058,"Tools, Parts, Supplies Manufacturing",2025,20.0,0.9877,4109.17,205.46
-5947,"Gift, Card, Novelty Stores",1477,19.0,1.2864,62.0,3.26
 3256,"Brick, Stone, and Related Materials",1849,19.0,1.0276,2525.7,132.93
+5947,"Gift, Card, Novelty Stores",1477,19.0,1.2864,62.0,3.26
 5655,"Sports Apparel, Riding Apparel Stores",11262,19.0,0.1687,2044.44,107.6
 5621,Women's Ready-To-Wear Stores,6938,18.0,0.2594,1768.23,98.23
-3260,Pottery and Ceramics,1860,17.0,0.914,1957.36,115.14
-3007,Coated and Laminated Products,260,17.0,6.5385,5642.57,331.92
 5941,Sporting Goods Stores,755,17.0,2.2517,889.05,52.3
 3008,Steel Drums and Barrels,270,17.0,6.2963,5399.72,317.63
-4899,"Cable, Satellite, and Other Pay Television Services",34666,16.0,0.0462,3261.79,203.86
+3260,Pottery and Ceramics,1860,17.0,0.914,1957.36,115.14
+3007,Coated and Laminated Products,260,17.0,6.5385,5642.57,331.92
 3132,Leather Goods,1895,16.0,0.8443,1657.3,103.58
-7210,Laundry Services,21074,15.0,0.0712,161.89,10.79
+4899,"Cable, Satellite, and Other Pay Television Services",34666,16.0,0.0462,3261.79,203.86
 7542,Car Washes,26321,15.0,0.057,227.01,15.13
+7210,Laundry Services,21074,15.0,0.0712,161.89,10.79
 3174,Upholstery and Drapery Stores,1894,14.0,0.7392,1977.7,141.26
 7538,Automotive Service Shops,320125,13.0,0.0041,3171.14,243.93
 3075,"Bolt, Nut, Screw, Rivet Manufacturing",236,12.0,5.0847,2917.45,243.12
 8043,"Optometrists, Optical Goods and Eyeglasses",11114,11.0,0.099,1156.94,105.18
-8021,Dentists and Orthodontists,21744,10.0,0.046,2627.51,262.75
 3066,Miscellaneous Metals,1839,10.0,0.5438,2163.57,216.36
+8021,Dentists and Orthodontists,21744,10.0,0.046,2627.51,262.75
 8062,Hospitals,2357,9.0,0.3818,5633.95,625.99
 7230,Beauty and Barber Shops,71381,8.0,0.0112,224.87,28.11
 7549,Towing Services,732,7.0,0.9563,4270.49,610.07
@@ -93,18 +93,18 @@ mcc,categoria,etiquetadas,fraudes,tasa_fraude_pct,monto_fraudulento,ticket_prome
 8011,"Doctors, Physicians",16381,6.0,0.0366,3431.56,571.93
 7531,Automotive Body Repair Shops,757,5.0,0.6605,3359.67,671.93
 7349,Cleaning and Maintenance Services,34215,4.0,0.0117,342.55,85.64
-8041,Chiropractors,7037,2.0,0.0284,35.37,17.68
 8099,Medical Services,10089,2.0,0.0198,57.65,28.82
-7802,"Recreational Sports, Clubs",10749,1.0,0.0093,358.53,358.53
+8041,Chiropractors,7037,2.0,0.0284,35.37,17.68
 8049,Podiatrists,7043,1.0,0.0142,15.48,15.48
-5261,Lawn and Garden Supply Stores,4709,0.0,0.0,,
+7802,"Recreational Sports, Clubs",10749,1.0,0.0093,358.53,358.53
 1711,"Heating, Plumbing, Air Conditioning Contractors",2101,0.0,0.0,,
-6300,"Insurance Sales, Underwriting",34196,0.0,0.0,,
-7276,Tax Preparation Services,2523,0.0,0.0,,
-7393,"Detective Agencies, Security Services",8507,0.0,0.0,,
-8111,Legal Services and Attorneys,4779,0.0,0.0,,
-4111,Local and Suburban Commuter Transportation,56380,0.0,0.0,,
-8931,"Accounting, Auditing, and Bookkeeping Services",2354,0.0,0.0,,
-4784,Tolls and Bridge Fees,451814,0.0,0.0,,
-5192,"Books, Periodicals, Newspapers",6908,0.0,0.0,,
 4900,"Utilities - Electric, Gas, Water, Sanitary",162371,0.0,0.0,,
+6300,"Insurance Sales, Underwriting",34196,0.0,0.0,,
+5192,"Books, Periodicals, Newspapers",6908,0.0,0.0,,
+7276,Tax Preparation Services,2523,0.0,0.0,,
+4784,Tolls and Bridge Fees,451814,0.0,0.0,,
+8931,"Accounting, Auditing, and Bookkeeping Services",2354,0.0,0.0,,
+5261,Lawn and Garden Supply Stores,4709,0.0,0.0,,
+7393,"Detective Agencies, Security Services",8507,0.0,0.0,,
+4111,Local and Suburban Commuter Transportation,56380,0.0,0.0,,
+8111,Legal Services and Attorneys,4779,0.0,0.0,,
