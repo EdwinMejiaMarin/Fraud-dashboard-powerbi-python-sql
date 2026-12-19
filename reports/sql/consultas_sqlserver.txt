@@ -1,0 +1,107 @@
+Changed database context to 'FraudAnalytics'.
+=== 1. RESUMEN GENERAL ===
+total_transacciones transacciones_etiquetadas cobertura_etiquetas_pct fraudes     tasa_fraude_pct monto_total        monto_fraudulento  ticket_promedio_fraude ticket_promedio_no_fraude
+------------------- ------------------------- ----------------------- ----------- --------------- ------------------ ------------------ ---------------------- -------------------------
+           13305915                   8914963                   67.00       13332           .1495       571835522.28         1469648.78                 110.23                     42.85
+=== 2. FRAUDE POR AÑO ===
+anio        transacciones etiquetadas fraudes     tasa_fraude_pct monto_fraudulento 
+----------- ------------- ----------- ----------- --------------- ------------------
+       2010       1240880      831529        2573           .3094          307936.83
+       2011       1290770      863428          37           .0043            4745.40
+       2012       1321672      885421         923           .1042           72985.46
+       2013       1352808      907304        1337           .1474          153364.76
+       2014       1365537      915073         664           .0726           74894.80
+       2015       1388065      930224        2189           .2353          279743.18
+       2016       1392117      932762        2448           .2624          313840.32
+       2017       1399308      937284         172           .0184           15398.46
+       2018       1394792      934599        1629           .1743          130335.98
+       2019       1159966      777339        1360           .1750          116403.59
+=== 3. FRAUDE POR CANAL ===
+canal                          canal_etiqueta                           etiquetadas fraudes     tasa_fraude_pct monto_fraudulento 
+------------------------------ ---------------------------------------- ----------- ----------- --------------- ------------------
+Online Transaction             Online                                       1043975        8779           .8409         1061612.39
+Chip Transaction               Presencial - Chip                            3202776        3176           .0992          280756.35
+Swipe Transaction              Presencial - Banda                           4668212        1377           .0295          127280.04
+=== 4. TOP 10 MCC POR TASA DE FRAUDE (mín. 5.000 etiquetadas) ===
+mcc         categoria                                                                                                                                                                                                etiquetadas fraudes     tasa_fraude_pct
+----------- -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ----------- ----------- ---------------
+       7996 Amusement Parks, Carnivals, Circuses                                                                                                                                                                            7735         123          1.5902
+       5193 Florists Supplies, Nursery Stock and Flowers                                                                                                                                                                    6051          96          1.5865
+       3389 Non-Precious Metal Services                                                                                                                                                                                     7003         102          1.4565
+       3722 Passenger Railways                                                                                                                                                                                             10414         151          1.4500
+       3504 Gardening Supplies                                                                                                                                                                                             10689         137          1.2817
+       3509 Industrial Equipment and Supplies                                                                                                                                                                              10591         129          1.2180
+       3359 Non-Ferrous Metal Foundries                                                                                                                                                                                     7342          88          1.1986
+       5815 Digital Goods - Media, Books, Apps                                                                                                                                                                             41967         449          1.0699
+       3684 Semiconductors and Related Devices                                                                                                                                                                             10671         112          1.0496
+       3387 Electroplating, Plating, Polishing Services                                                                                                                                                                     5617          57          1.0148
+=== 5. TOP 12 ESTADOS/PAÍSES POR FRAUDES ===
+estado                                             etiquetadas fraudes     tasa_fraude_pct
+-------------------------------------------------- ----------- ----------- ---------------
+Sin estado / no presencial                             1047865        8779           .8378
+Italy                                                     4706        3061         65.0446
+OH                                                      324098         316           .0975
+Haiti                                                      264         253         95.8333
+CA                                                      956356         127           .0133
+TX                                                      677139          76           .0112
+FL                                                      469600          63           .0134
+NY                                                      574521          58           .0101
+NC                                                      286937          44           .0153
+NJ                                                      216075          42           .0194
+MI                                                      266745          39           .0146
+IL                                                      313592          36           .0115
+=== 6. FRAUDE POR HORA DEL DÍA ===
+hora        etiquetadas fraudes     tasa_fraude_pct
+----------- ----------- ----------- ---------------
+          0       94170          13           .0138
+          1       77322          38           .0491
+          2       75384          38           .0504
+          3       69297         107           .1544
+          4       77190         143           .1853
+          5      122510         242           .1975
+          6      508053         455           .0896
+          7      604388         541           .0895
+          8      590388         530           .0898
+          9      587241         856           .1458
+         10      583779        1507           .2581
+         11      632478        1610           .2546
+         12      638906        1386           .2169
+         13      603566        1357           .2248
+         14      595187        1096           .1841
+         15      574767         981           .1707
+         16      579541         873           .1506
+         17      323281         522           .1615
+         18      316641         494           .1560
+         19      306477         424           .1383
+         20      283453          40           .0141
+         21      283985          45           .0158
+         22      280562          13           .0046
+         23      106397          21           .0197
+=== 7. FRAUDE POR MARCA Y TIPO DE TARJETA ===
+marca                tipo_tarjeta                   etiquetadas fraudes     tasa_fraude_pct
+-------------------- ------------------------------ ----------- ----------- ---------------
+Mastercard           Debit                              3529861        4728           .1339
+Visa                 Debit                              2018335        2736           .1356
+Visa                 Credit                             1113535        1719           .1544
+Mastercard           Credit                              842266        1368           .1624
+Mastercard           Debit (Prepaid)                     423555        1013           .2392
+Amex                 Credit                              572424         924           .1614
+Discover             Credit                              225242         479           .2127
+Visa                 Debit (Prepaid)                     189745         365           .1924
+=== 8. TOP 10 CLIENTES CON MÁS FRAUDES ===
+client_id   edad genero     puntaje_credito etiquetadas fraudes     monto_fraudulento 
+----------- ---- ---------- --------------- ----------- ----------- ------------------
+       1102   49 Female                 707       11890          58            7615.21
+        209   61 Female                 716        8578          52            4855.87
+         27   78 Female                 613        6558          45            2932.16
+        155   86 Female                 688        5639          44            3536.50
+       1128   47 Male                   680        5504          43            4699.15
+        989   78 Male                   727        8126          42            7499.97
+       1851   48 Male                   727        4128          42            6102.57
+       1741   92 Male                   707        5767          42            3575.72
+       1649   64 Male                   729        1548          41            3585.29
+        359   66 Male                   799        7066          39            3677.28
+=== 9. CALIDAD E INTEGRIDAD DE DATOS ===
+filas_hechos etiquetadas con_error   sin_estado  sin_zip     montos_negativos usuarios    tarjetas    categorias_mcc
+------------ ----------- ----------- ----------- ----------- ---------------- ----------- ----------- --------------
+    13305915     8914963      211393     1563700     1652706           660049        2000        6146            109

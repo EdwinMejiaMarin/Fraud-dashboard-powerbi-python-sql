@@ -1,0 +1,17 @@
+marca,tipo_tarjeta,tiene_chip,etiquetadas,fraudes,tasa_fraude_pct,monto_fraudulento
+Mastercard,Debit,1,3152265,4339.0,0.1376,510796.26
+Visa,Debit,1,1837669,2461.0,0.1339,264948.59
+Visa,Credit,1,1009769,1604.0,0.1588,169491.8
+Mastercard,Credit,1,736700,1183.0,0.1606,119178.2
+Mastercard,Debit (Prepaid),1,380765,912.0,0.2395,102477.34
+Amex,Credit,1,535020,843.0,0.1576,94129.76
+Discover,Credit,1,200874,451.0,0.2245,47439.42
+Mastercard,Debit,0,377596,389.0,0.103,38375.87
+Visa,Debit (Prepaid),1,169552,339.0,0.1999,42141.33
+Visa,Debit,0,180666,275.0,0.1522,25764.64
+Mastercard,Credit,0,105566,185.0,0.1752,21730.4
+Visa,Credit,0,103766,115.0,0.1108,11643.75
+Mastercard,Debit (Prepaid),0,42790,101.0,0.236,10328.13
+Amex,Credit,0,37404,81.0,0.2166,5967.0
+Discover,Credit,0,24368,28.0,0.1149,2612.81
+Visa,Debit (Prepaid),0,20193,26.0,0.1288,2623.48
