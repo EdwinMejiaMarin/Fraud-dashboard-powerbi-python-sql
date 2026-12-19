@@ -1,30 +1,21 @@
-# === Entorno y secretos ===
+# Entorno
 .venv/
 venv/
 env/
-.env
 __pycache__/
 *.py[cod]
-*.egg-info/
 .ipynb_checkpoints/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.streamlit/secrets.toml
 
-# === Datos crudos / intermedios (pesados) ===
+# Datos crudos e intermedios (pesados)
 data/raw/*
 !data/raw/.gitkeep
 data/interim/*
 !data/interim/.gitkeep
 
-# === Modelos entrenados (artefactos locales) ===
-models/*
-!models/.gitkeep
+# Modelos entrenados
+models/
 
-# === Logs ===
+# Logs y sistema operativo
 *.log
-
-# === Sistema operativo ===
 .DS_Store
 Thumbs.db

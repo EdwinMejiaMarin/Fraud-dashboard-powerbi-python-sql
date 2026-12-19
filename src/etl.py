@@ -14,7 +14,6 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from src.config import BI_DIR as BI_DIR
 from src.config import (
     DATA_INTERIM,
     DATA_PROCESSED,
@@ -27,14 +26,14 @@ from src.config import (
     LABELS_PARQUET,
     MARTS_DIR,
     POWERBI_FACT_SAMPLE_ROWS,
+    POWERBI_MODEL_DIR,
     RAW_CARDS,
     RAW_LABELS,
     RAW_MCC,
     RAW_TRANSACTIONS,
     RAW_USERS,
-    REPORTS_DIR,
+    RESULTADOS_DIR,
     SEED,
-    TABLES_DIR,
     TRANSACTIONS_PARQUET,
     TRANSACTIONS_SQL_CSV,
 )
@@ -55,7 +54,7 @@ def _sql_path(path: Path) -> str:
 
 
 def _ensure_dirs() -> None:
-    for d in (DATA_INTERIM, DATA_PROCESSED, MARTS_DIR, BI_DIR, TABLES_DIR):
+    for d in (DATA_INTERIM, DATA_PROCESSED, MARTS_DIR, POWERBI_MODEL_DIR, RESULTADOS_DIR):
         d.mkdir(parents=True, exist_ok=True)
     for f in REQUIRED_RAW_FILES:
         if not f.exists():
@@ -301,13 +300,14 @@ def _save_mart(
     out = MARTS_DIR / f"{name}.csv"
     df.to_csv(out, index=False, encoding="utf-8", lineterminator="\n")
     if to_bi:
-        shutil.copy2(out, BI_DIR / out.name)
-    log.info("Mart %-28s %6s filas -> %s", name, f"{len(df):,}", out.relative_to(REPORTS_DIR.parent))
+        POWERBI_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(out, POWERBI_MODEL_DIR / out.name)
+    log.info("Mart %-28s %6s filas -> %s", name, f"{len(df):,}", out.relative_to(DATA_PROCESSED.parent.parent))
     return df
 
 
 def build_marts(con: duckdb.DuckDBPyConnection) -> None:
-    """Genera los marts agregados (CSV) usados por Streamlit y Power BI."""
+    """Genera los marts agregados (CSV) usados por notebooks y Power BI."""
     # Vistas de dimensiones para enriquecer agregados
     for name, path in (
         ("dim_mcc", DIM_MCC_CSV),
@@ -620,11 +620,11 @@ def build_marts(con: duckdb.DuckDBPyConnection) -> None:
 
 def export_powerbi_model(con: duckdb.DuckDBPyConnection) -> None:
     """Copia dimensiones y crea la muestra de hechos para el modelo CSV de Power BI."""
-    BI_DIR.mkdir(parents=True, exist_ok=True)
+    POWERBI_MODEL_DIR.mkdir(parents=True, exist_ok=True)
     for f in (DIM_USERS_CSV, DIM_CARDS_CSV, DIM_MCC_CSV, DIM_DATE_CSV, DIM_CHANNEL_CSV):
-        shutil.copy2(f, BI_DIR / f.name)
+        shutil.copy2(f, POWERBI_MODEL_DIR / f.name)
 
-    sample_csv = BI_DIR / "fact_transacciones_muestra.csv"
+    sample_csv = POWERBI_MODEL_DIR / "fact_transacciones_muestra.csv"
     con.execute(
         f"""
         COPY (
@@ -662,9 +662,9 @@ def build_quality_report(con: duckdb.DuckDBPyConnection) -> None:
         UNION ALL SELECT 'comercios_unicos', COUNT(DISTINCT merchant_id) FROM transactions_clean
         """
     ).fetchdf()
-    out = TABLES_DIR / "calidad_datos.csv"
+    out = RESULTADOS_DIR / "calidad_datos.csv"
     df.to_csv(out, index=False, encoding="utf-8", lineterminator="\n")
-    log.info("Reporte de calidad -> %s", out.relative_to(REPORTS_DIR.parent))
+    log.info("Reporte de calidad -> %s", out.relative_to(DATA_PROCESSED.parent.parent))
 
 
 def main() -> None:

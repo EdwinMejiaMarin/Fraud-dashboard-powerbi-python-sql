@@ -17,7 +17,7 @@ import pandas as pd
 import seaborn as sns
 from matplotlib.patches import Patch
 
-from src.config import FIGURES_DIR, MARTS_DIR, REPORTS_DIR, TABLES_DIR
+from src.config import FIGURES_DIR, MARTS_DIR, RESULTADOS_DIR
 
 logging.basicConfig(
     level=logging.INFO,
@@ -70,7 +70,7 @@ def save(fig: plt.Figure, filename: str) -> None:
     out = FIGURES_DIR / filename
     fig.savefig(out, facecolor="white")
     plt.close(fig)
-    log.info("Figura -> %s", out.relative_to(REPORTS_DIR.parent))
+    log.info("Figura -> %s", out.relative_to(FIGURES_DIR.parent))
 
 
 # ---------------------------------------------------------------------------
@@ -362,15 +362,15 @@ def build_insights() -> dict:
             .sort_values("tasa", ascending=False).head(5).to_dict(orient="records")
         ],
     }
-    out = TABLES_DIR / "hallazgos.json"
+    out = RESULTADOS_DIR / "hallazgos.json"
     out.write_text(json.dumps(insights, ensure_ascii=False, indent=2), encoding="utf-8")
-    log.info("Hallazgos -> %s", out.relative_to(REPORTS_DIR.parent))
+    log.info("Hallazgos -> %s", out.relative_to(RESULTADOS_DIR.parent.parent.parent))
     return insights
 
 
 def main() -> None:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    TABLES_DIR.mkdir(parents=True, exist_ok=True)
+    RESULTADOS_DIR.mkdir(parents=True, exist_ok=True)
     fig_fraude_anual()
     fig_fraude_canal()
     fig_fraude_mensual()
