@@ -4,8 +4,6 @@ Análisis de **13.305.915 transacciones con tarjeta** (dataset sintético de Kag
 
 ![Vista previa del dashboard de fraude](images/13_dashboard_powerbi.png)
 
-> La imagen es una **vista previa de referencia** (no es una captura de Power BI). La guía para armar el tablero está en [`dashboard/guia_dashboard_powerbi.md`](dashboard/guia_dashboard_powerbi.md).
-
 ## Objetivo
 
 Responder con datos tres preguntas de negocio:
