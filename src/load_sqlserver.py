@@ -64,7 +64,7 @@ def _run_sqlcmd(
         return f'"{value}"'
 
     # sqlcmd requiere comillas internas cuando el valor de -v contiene espacios
-    # (p. ej. la ruta "Default Project"); por eso se construye la línea de comando.
+    # (p. ej. una ruta con "Data Analysis"); por eso se construye la línea de comando.
     cmd = (
         f"{quote(sqlcmd)} -S {quote(SQLSERVER_SERVER)} -E -C -b -I -f 65001"
         f" -i {quote(str(script))}"
