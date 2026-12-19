@@ -36,7 +36,7 @@ Y mostrar un flujo completo de análisis: **limpieza con pandas → consultas en
 - **Fuente:** https://www.kaggle.com/datasets/computingvictor/transactions-fraud-datasets
 - **Limpieza** (detalle en `notebooks/01_limpieza_datos.ipynb`): los montos vienen como texto con `$`; el `zip` viene como decimal (`58523.0`); `merchant_state` mezcla estados de EE. UU. con países; `errors` puede traer varios errores separados por coma; las etiquetas de fraude están en un JSON aparte. De las tarjetas se eliminaron `card_number`, `cvv` (sensibles) y `card_on_dark_web` (constante). Sin duplicados y con integridad referencial completa.
 - **Aviso:** el dataset es **sintético**. Sus patrones extremos (por ejemplo, 65% de fraude en Italia o meses con cero fraudes) sirven para practicar y comunicar, no como evidencia del mundo real.
-- Los datos originales (`data/raw/`, ~1,4 GB) y los limpios (`data/clean/`) **no se suben al repositorio**: se regeneran con el notebook 01.
+- **Archivos excluidos por tamaño:** debido al límite de GitHub (100 MB por archivo), los datos originales (`data/raw/`, ~1,4 GB) y las tablas pesadas de transacciones (`data/clean/transactions_clean.csv` y `data/clean/transactions_clean.parquet`) **no se suben al repositorio**; se regeneran ejecutando `notebooks/01_limpieza_datos.ipynb`. Las tablas de dimensiones (`cards_clean.csv`, `channels.csv`, `dates.csv`, `mcc_codes.csv` y `users_clean.csv`) sí están incluidas en `data/clean/`.
 
 ## Preguntas y hallazgos
 
@@ -76,13 +76,13 @@ Y mostrar un flujo completo de análisis: **limpieza con pandas → consultas en
 
 ## Dashboard en Power BI
 
-La carpeta [`dashboard/`](dashboard) tiene la guía completa, 25 medidas DAX comentadas, un tema de colores y la vista previa de la página *Resumen*:
+La carpeta [`dashboard/`](dashboard) tiene la guía completa, las medidas DAX comentadas y el tema de colores:
 
 - [`dashboard/guia_dashboard_powerbi.md`](dashboard/guia_dashboard_powerbi.md): modelo, relaciones, columnas necesarias y visuales de las 3 páginas.
 - [`dashboard/medidas_dax.txt`](dashboard/medidas_dax.txt): medidas de volumen, fraude, tiempo, participación y ranking.
 - [`dashboard/tema_fraude.json`](dashboard/tema_fraude.json): paleta para *Vista → Temas*.
 
-**Nota:** el `.pbix` no se incluye porque Power BI Desktop no estaba instalado en el equipo donde se armó el proyecto. Se construye en 15–20 minutos con la guía y se guarda como `dashboard/dashboard_fraude.pbix`.
+**Nota:** el archivo `dashboard/Fraud_Dashboard.pbix` no se incluye en el repositorio porque pesa **340 MB** (supera el límite de 100 MB de GitHub al contener los datos de las transacciones embebidos). Puede reconstruirse siguiendo `dashboard/guia_dashboard_powerbi.md` una vez generados los datos limpios.
 
 ## Cómo ejecutarlo
 
@@ -90,52 +90,3 @@ La carpeta [`dashboard/`](dashboard) tiene la guía completa, 25 medidas DAX com
 2. Instala las dependencias:
    ```bash
    pip install -r requirements.txt
-   ```
-3. Ejecuta los notebooks en orden (en VS Code, elige el kernel de Python y pulsa **Run All**):
-   - `notebooks/01_limpieza_datos.ipynb`: procesa las transacciones por lotes de 1.000.000 de filas y genera los seis CSV de `data/clean/`.
-   - `notebooks/02_exploracion_datos.ipynb`: análisis y 4 gráficos en `images/`. Carga las 13,3 millones de filas en memoria, así que conviene tener varios GB de RAM libres.
-4. SQL Server (Express). Desde la raíz del proyecto:
-   ```bash
-   sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i sql\01_crear_tablas.sql
-   sqlcmd -S .\SQLEXPRESS -E -C -d FraudAnalytics -f 65001 -W -s "|" -i sql\02_consultas.sql -o sql\resultados_consultas.txt
-   ```
-   Si tu proyecto está en otra carpeta, ajusta las rutas de los `BULK INSERT` en `sql/01_crear_tablas.sql`. También puedes ejecutar ambos scripts desde SSMS.
-5. Sigue `dashboard/guia_dashboard_powerbi.md` para armar el tablero en Power BI Desktop.
-
-## Limitaciones
-
-- **Dataset sintético:** los patrones extremos (Italia y Haití con 65–96% de fraude, meses sin ningún caso) no deben leerse como evidencia del mundo real.
-- **Etiquetas incompletas:** 33,0% de las transacciones no tiene etiqueta; las tasas asumen que eso no sesga el riesgo.
-- **Cambio temporal:** la tasa anual y el tipo de fraude cambian mucho entre años; los promedios de todo el período ocultan esas diferencias.
-- **Asociación, no causalidad:** que un canal, una categoría o un error se asocien al fraude no significa que lo causen.
-- **Montos:** se conservan las devoluciones (monto negativo) y las transacciones de $0.
-- **Alcance:** el proyecto describe y prioriza; no entrena un modelo predictivo ni mide el costo de los falsos positivos.
-
-## Estructura del repositorio
-
-```text
-├── README.md
-├── requirements.txt
-├── data/
-│   ├── raw/                      # archivos originales de Kaggle (no se suben)
-│   └── clean/                    # salidas del notebook 01 (no se suben)
-├── notebooks/
-│   ├── 01_limpieza_datos.ipynb   # limpieza y carga de catálogos
-│   └── 02_exploracion_datos.ipynb
-├── sql/
-│   ├── 01_crear_tablas.sql       # base, BULK INSERT, llaves e índices
-│   ├── 02_consultas.sql          # 23 consultas de negocio
-│   └── resultados_consultas.txt  # salida de las consultas
-├── dashboard/
-│   ├── guia_dashboard_powerbi.md
-│   ├── medidas_dax.txt
-│   ├── tema_fraude.json
-│   └── dashboard_fraude.pbix     # lo generas con la guía
-└── images/
-    ├── 01_fraude_mensual.png … 04_fraude_monto_hora.png   # los genera el notebook 02
-    └── 13_dashboard_powerbi.png  # vista previa de referencia (imagen fija)
-```
-
-## Autor
-
-**Edwin Mejia** · [LinkedIn](https://www.linkedin.com/in/edwin-andres-mejia-marin-6a3646368/) · [edwinandresmejiamarin@gmail.com] [edwin.mejia@utp.edu.co]
