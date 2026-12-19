@@ -1,0 +1,7 @@
+modelo,escenario,umbral,tp,fp,fn,tn,precision,recall,f1,accuracy,alertas,tasa_alerta_pct,fraudes_no_detectados
+Regresion Logistica,Umbral 0.5,0.5,1360,43251,0,732728,0.0305,1.0,0.0592,0.94436,44611,5.7389,0
+Regresion Logistica,Umbral F1 (validación),0.998283,1055,750,305,775229,0.5845,0.7757,0.6667,0.998643,1805,0.2322,305
+Regresion Logistica,Umbral recall>=80% (validación),0.997522,1155,1076,205,774903,0.5177,0.8493,0.6433,0.998352,2231,0.287,205
+HistGradientBoosting,Umbral 0.5,0.5,1359,21185,1,754794,0.0603,0.9993,0.1137,0.972745,22544,2.9002,1
+HistGradientBoosting,Umbral F1 (validación),0.979889,928,418,432,775561,0.6895,0.6824,0.6859,0.998907,1346,0.1732,432
+HistGradientBoosting,Umbral recall>=80% (validación),0.961311,1122,1411,238,774568,0.443,0.825,0.5764,0.997879,2533,0.3259,238

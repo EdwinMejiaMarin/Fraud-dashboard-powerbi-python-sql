@@ -1,0 +1,4 @@
+canal,grupo_canal,canal_etiqueta,etiquetadas,fraudes,tasa_fraude_pct,monto_fraudulento,ticket_promedio_fraude
+Online Transaction,Online,Online,1043975,8779.0,0.8409,1061612.39,120.93
+Chip Transaction,Presencial,Presencial - Chip,3202776,3176.0,0.0992,280756.35,88.4
+Swipe Transaction,Presencial,Presencial - Banda,4668212,1377.0,0.0295,127280.04,92.43

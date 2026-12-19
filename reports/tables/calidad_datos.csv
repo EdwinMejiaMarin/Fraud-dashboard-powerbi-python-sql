@@ -1,0 +1,16 @@
+indicador,valor
+filas_totales,13305915
+transacciones_etiquetadas,8914963
+transacciones_sin_etiqueta,4390952
+fraudes_confirmados,13332
+ids_duplicados,0
+monto_negativo_transacciones,660049
+monto_negativo_fraudes,490
+sin_estado_comercio,1563700
+sin_zip,1652706
+con_error,211393
+fecha_minima,2010-01-01 00:01:00
+fecha_maxima,2019-10-31 23:59:00
+clientes_activos,1219
+tarjetas_activas,4071
+comercios_unicos,74831
