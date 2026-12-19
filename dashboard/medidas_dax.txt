@@ -1,0 +1,154 @@
+// ============================================================================
+// Medidas DAX - Dashboard de fraude en transacciones con tarjeta
+// Proyecto 3 - Power BI Desktop
+//
+// Modelo: transactions (tabla de hechos, 13,3 millones de filas)
+//         + users, cards, mcc_codes, channels, dates (dimensiones)
+//
+// Cómo usarlas: Inicio > Especificar datos > Nueva tabla y crea una tabla
+// vacía llamada _Medidas. Luego pega cada medida en _Medidas. El formato
+// (entero, moneda, porcentaje) se asigna en la cinta > Formato.
+//
+// Nota: is_fraud vale 1 (fraude), 0 (no fraude) o vacío (sin etiqueta).
+//       Las tasas se calculan sobre las transacciones ETIQUETADAS.
+// ============================================================================
+
+
+// ----------------------------------------------------------------------------
+// 1. Volumen
+// ----------------------------------------------------------------------------
+
+Total Transacciones = COUNTROWS('transactions')
+// Formato: entero con separador de miles
+
+Monto Total = SUM('transactions'[amount])
+// Formato: moneda (USD), 0 decimales
+
+Ticket Promedio = DIVIDE([Monto Total], [Total Transacciones])
+// Formato: moneda (USD), 2 decimales
+
+Clientes Activos = DISTINCTCOUNT('transactions'[client_id])
+// Formato: entero con separador de miles
+
+Tarjetas Activas = DISTINCTCOUNT('transactions'[card_id])
+// Formato: entero con separador de miles
+
+Comercios = DISTINCTCOUNT('transactions'[merchant_id])
+// Formato: entero con separador de miles
+
+
+// ----------------------------------------------------------------------------
+// 2. Fraude
+// ----------------------------------------------------------------------------
+
+Transacciones Etiquetadas = COUNT('transactions'[is_fraud])
+// COUNT cuenta solo los valores no vacíos: 1 o 0. Las de "Sin etiqueta" no suman.
+// Formato: entero con separador de miles
+
+Cobertura de Etiquetas % = DIVIDE([Transacciones Etiquetadas], [Total Transacciones])
+// Formato: porcentaje, 1 decimal
+
+Fraudes = SUM('transactions'[is_fraud])
+// SUM ignora los vacíos: suma solo las transacciones con is_fraud = 1.
+// Formato: entero con separador de miles
+
+Tasa de Fraude % = DIVIDE([Fraudes], [Transacciones Etiquetadas])
+// Formato: porcentaje, 2 decimales
+
+Monto Defraudado = CALCULATE([Monto Total], 'transactions'[is_fraud] = 1)
+// Formato: moneda (USD), 0 decimales
+
+Monto Etiquetado = CALCULATE([Monto Total], 'transactions'[fraud_label] IN { "Fraude", "No fraude" })
+// Formato: moneda (USD), 0 decimales
+
+% Monto Defraudado = DIVIDE([Monto Defraudado], [Monto Etiquetado])
+// Formato: porcentaje, 2 decimales
+
+Ticket Promedio Fraude = DIVIDE([Monto Defraudado], [Fraudes])
+// Formato: moneda (USD), 2 decimales
+
+Ticket Promedio No Fraude = CALCULATE(AVERAGE('transactions'[amount]), 'transactions'[is_fraud] = 0)
+// Formato: moneda (USD), 2 decimales
+
+Clientes con Fraude = CALCULATE(DISTINCTCOUNT('transactions'[client_id]), 'transactions'[is_fraud] = 1)
+// Formato: entero con separador de miles
+
+% Clientes con Fraude = DIVIDE([Clientes con Fraude], [Clientes Activos])
+// Formato: porcentaje, 1 decimal
+
+Comercios con Fraude = CALCULATE(DISTINCTCOUNT('transactions'[merchant_id]), 'transactions'[is_fraud] = 1)
+// Formato: entero con separador de miles
+
+Transacciones con Error = CALCULATE([Total Transacciones], NOT ISBLANK('transactions'[error]))
+// Formato: entero con separador de miles
+
+
+// ----------------------------------------------------------------------------
+// 3. Tiempo (requiere la tabla dates relacionada con transactions[fecha])
+// ----------------------------------------------------------------------------
+
+Fraudes Mes Anterior = CALCULATE([Fraudes], DATEADD('dates'[full_date], -1, MONTH))
+// Formato: entero con separador de miles
+
+Variación de Fraudes vs Mes Anterior =
+    VAR Anterior = [Fraudes Mes Anterior]
+    RETURN DIVIDE([Fraudes] - Anterior, Anterior)
+// Formato: porcentaje con signo, 1 decimal
+
+Fraudes Acumulados del Año = TOTALYTD([Fraudes], 'dates'[full_date])
+// Formato: entero con separador de miles
+
+Tasa de Fraude Año Anterior = CALCULATE([Tasa de Fraude %], SAMEPERIODLASTYEAR('dates'[full_date]))
+// Formato: porcentaje, 2 decimales
+
+Variación de Tasa vs Año Anterior (pp) =
+    VAR Anterior = [Tasa de Fraude Año Anterior]
+    RETURN IF(NOT ISBLANK(Anterior), ([Tasa de Fraude %] - Anterior) * 100)
+// Formato: decimal con signo, 3 decimales (puntos porcentuales)
+
+
+// ----------------------------------------------------------------------------
+// 4. Participación y ranking
+// ----------------------------------------------------------------------------
+
+% del Total de Fraudes = DIVIDE([Fraudes], CALCULATE([Fraudes], ALLSELECTED('transactions')))
+// Formato: porcentaje, 1 decimal. Sirve para el Pareto por categoría (MCC).
+
+% del Total de Transacciones = DIVIDE([Total Transacciones], CALCULATE([Total Transacciones], ALLSELECTED('transactions')))
+// Formato: porcentaje, 1 decimal
+
+Ranking de Categorías por Tasa = RANKX(ALL('mcc_codes'[descripcion]), [Tasa de Fraude %], , DESC, DENSE)
+// Formato: entero. Se usa en una tabla/matriz con la descripción de la categoría.
+// Para el top de categorías con volumen suficiente, agrega un filtro de
+// Transacciones Etiquetadas >= 10.000 en el panel de filtros del visual.
+
+Ranking de Clientes por Fraudes = RANKX(ALL('users'[client_id]), [Fraudes], , DESC, DENSE)
+// Formato: entero. Se usa en una tabla con client_id.
+
+
+// ----------------------------------------------------------------------------
+// 5. Columnas calculadas auxiliares (van en 'transactions', no en _Medidas)
+// ----------------------------------------------------------------------------
+
+// Rango de monto (para el gráfico de tasa de fraude por rango de monto)
+// Rango Monto =
+// SWITCH(
+//     TRUE(),
+//     'transactions'[amount] < 0, "1. Devolución (< $0)",
+//     'transactions'[amount] < 10, "2. $0 a $9,99",
+//     'transactions'[amount] < 50, "3. $10 a $49,99",
+//     'transactions'[amount] < 100, "4. $50 a $99,99",
+//     'transactions'[amount] < 500, "5. $100 a $499,99",
+//     'transactions'[amount] < 1000, "6. $500 a $999,99",
+//     "7. $1.000 o más"
+// )
+// Luego: Ordenar por columna > crea una columna numérica con el prefijo 1..7.
+
+// Tipo de ubicación (para el gráfico de tasa por ubicación)
+// Tipo Ubicación =
+// SWITCH(
+//     TRUE(),
+//     ISBLANK('transactions'[merchant_country]), "En línea (sin país)",
+//     'transactions'[merchant_country] = "United States", "Estados Unidos",
+//     "Internacional"
+// )
