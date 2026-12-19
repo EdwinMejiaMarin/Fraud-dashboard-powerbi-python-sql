@@ -1,154 +1,143 @@
-# Análisis de fraude en transacciones con tarjeta
+# Fraude en transacciones con tarjeta: análisis con Python, SQL Server y Power BI
 
-Proyecto de análisis de datos sobre **13.305.915 transacciones con tarjeta** (dataset sintético de Kaggle, 2010–2019):
-exploración con Python, consultas en SQL Server, modelo de *machine learning* para priorizar transacciones sospechosas
-y diseño de un tablero en Power BI.
+Análisis de **13.305.915 transacciones con tarjeta** (dataset sintético de Kaggle, 2010–2019): limpieza y exploración con pandas, consultas en SQL Server y diseño de un tablero en Power BI para responder dónde se concentra el fraude, cómo cambia en el tiempo y qué señales lo acompañan.
 
-![Vista previa del tablero de fraude](images/dashboard_preview.png)
+![Vista previa del dashboard de fraude](images/13_dashboard_powerbi.png)
 
-> La imagen es una vista previa de referencia generada con matplotlib a partir de los resultados; la guía para armar
-> el tablero en Power BI está en [`powerbi/README.md`](powerbi/README.md).
+> La imagen es una **vista previa de referencia** (no es una captura de Power BI). La guía para armar el tablero está en [`dashboard/guia_dashboard_powerbi.md`](dashboard/guia_dashboard_powerbi.md).
 
 ## Objetivo
 
-Responder tres preguntas de negocio:
+Responder con datos tres preguntas de negocio:
 
-1. ¿Qué patrones distinguen las transacciones fraudulentas?
-2. ¿Cómo explorar y resumir 13,3 millones de transacciones con SQL y Python?
-3. ¿Qué tan bien puede un modelo priorizar transacciones para revisión manual?
+1. ¿En qué canal, ubicación, categoría de comercio y rango de monto se concentra el fraude?
+2. ¿Cómo cambia el fraude en el tiempo y qué señales (errores, hora, cliente, tarjeta) lo acompañan?
+3. ¿Se puede priorizar la revisión manual con reglas simples?
+
+Y mostrar un flujo completo de análisis: **limpieza con pandas → consultas en SQL Server → dashboard en Power BI**.
 
 ## Herramientas
 
-- **Python 3.12:** pandas, DuckDB, scikit-learn, matplotlib y seaborn.
-- **SQL Server (Express) y SSMS:** base `FraudAnalytics` con tabla de hechos, dimensiones y consultas analíticas.
-- **Power BI:** modelo estrella, medidas DAX y tema de colores listos para armar el tablero.
-- **Jupyter Notebook** en Visual Studio Code.
+- **Python 3:** pandas, NumPy y matplotlib
+- **SQL Server (Express):** base `FraudAnalytics`; carga con `BULK INSERT`, llaves, índices, CTE y window functions
+- **Power BI:** medidas DAX, tema de colores y guía paso a paso del tablero
+- **Jupyter Notebook** en Visual Studio Code
 
 ## Los datos
 
-- **Dataset:** [Fraud Detection / transactions-fraud-datasets](https://www.kaggle.com/datasets/computingvictor/transactions-fraud-datasets)
-  (Kaggle, sintético): `transactions_data.csv`, `train_fraud_labels.json`, `users_data.csv`, `cards_data.csv` y
-  `mcc_codes.json`.
-- **Período:** 2010-01-01 a 2019-10-31. **13.305.915** transacciones, **8.914.963** etiquetadas (67,0%) y
-  **13.332** fraudes confirmados.
-- **Privacidad:** se excluyen `card_number` y `cvv` de todos los archivos del proyecto; solo se conserva `card_last4`.
-- Los archivos originales (1,35 GB) y el Parquet intermedio no se incluyen en el repositorio; deben descargarse de
-  Kaggle en `data/raw/`.
+- **Dataset:** *Transactions Fraud Datasets* (Kaggle, `computingvictor`), sintético. Cinco archivos:
 
-## Hallazgos principales
+  | Archivo | Contenido |
+  |---|---|
+  | `transactions_data.csv` | 13.305.915 transacciones del 2010-01-01 al 2019-10-31 (2019 termina en octubre) |
+  | `train_fraud_labels.json` | Etiqueta `Yes`/`No` para 8.914.963 transacciones (67,0%) |
+  | `users_data.csv` | 2.000 clientes |
+  | `cards_data.csv` | 6.146 tarjetas |
+  | `mcc_codes.json` | 109 categorías de comercio (MCC) |
+
+- **Fuente:** https://www.kaggle.com/datasets/computingvictor/transactions-fraud-datasets
+- **Limpieza** (detalle en `notebooks/01_limpieza_datos.ipynb`): los montos vienen como texto con `$`; el `zip` viene como decimal (`58523.0`); `merchant_state` mezcla estados de EE. UU. con países; `errors` puede traer varios errores separados por coma; las etiquetas de fraude están en un JSON aparte. De las tarjetas se eliminaron `card_number`, `cvv` (sensibles) y `card_on_dark_web` (constante). Sin duplicados y con integridad referencial completa.
+- **Aviso:** el dataset es **sintético**. Sus patrones extremos (por ejemplo, 65% de fraude en Italia o meses con cero fraudes) sirven para practicar y comunicar, no como evidencia del mundo real.
+- Los datos originales (`data/raw/`, ~1,4 GB) y los limpios (`data/clean/`) **no se suben al repositorio**: se regeneran con el notebook 01.
+
+## Preguntas y hallazgos
 
 | Pregunta | Hallazgo |
 |---|---|
-| ¿Qué tan frecuente es el fraude? | 13.332 fraudes sobre 8.914.963 transacciones etiquetadas: **0,1495%** (1 de cada 669), por **$1,47 M** en un volumen de $571,84 M. |
-| ¿El fraude mueve tickets distintos? | Sí: ticket promedio de fraude **$110,23** frente a $42,85 de una transacción normal (2,6×). |
-| ¿Qué canal es más riesgoso? | **Online** tiene tasa 0,8409% frente a chip 0,0992% y banda 0,0295%. Aporta el **65,85%** de los fraudes (8.779) con solo 11,7% de las transacciones etiquetadas. |
-| ¿Influye la geografía? | El comercio internacional tiene tasa **5,577%** frente a 0,0158% en EE. UU.; Italia (65,04%) y Haití (95,83%) son valores extremos del dataset sintético. El grupo sin estado (online) concentra 8.779 fraudes. |
-| ¿Qué categorías de comercio (MCC) concentran el riesgo? | **Electronics Stores** lidera la tasa con **8,57%** (402 fraudes en 4.689 etiquetadas). En volumen mandan Department Stores (2.251 fraudes, 16,9% del total), Wholesale Clubs (991) y Discount Stores (859). |
-| ¿El monto importa? | La tasa sube con el ticket: 1,23% en compras de $500+ y 1,12% en $250–500, frente a 0,07–0,15% por debajo de $100. |
-| ¿Hay señales en los errores de validación? | Sí: `Bad CVV` 3,40%, `Bad Expiration` 1,32% y `Bad Card Number` 1,13%, frente a 0,1455% sin error. Son eventos raros pero muy informativos. |
-| ¿Hay un horario de riesgo? | El pico está a media mañana (domingo 10:00, 0,436%); la madrugada casi no registra fraude. |
-| ¿El comportamiento es estable en el tiempo? | No: hay **drift temporal**. 2011 (37 fraudes) y 2017 (172) son años anómalamente bajos, y el fraude online cae a 0% en 2017 y 2019. Por eso el modelo se valida en un año futuro. |
-| ¿La variable `card_on_dark_web` aporta? | No: es constante ("No") en todo el dataset. |
+| ¿Cuánto se mueve y cuánto es fraude? | 13.305.915 transacciones por **$571,8 millones**. De las 8,9 millones etiquetadas, **13.332 son fraude (0,15%, 1 de cada 669)** por **$1,47 millones**. Un fraude promedio cuesta **$110,23** frente a **$42,85** de una transacción normal (2,6 veces más). |
+| ¿Qué canal es más riesgoso? | **Online: 0,841%** de fraude, 8,5 veces más que chip (0,099%) y 28 veces más que banda (0,029%). Online concentra el **65,8% de los fraudes** con solo el **11,7%** de las transacciones etiquetadas. |
+| ¿Dónde ocurre el fraude? | Las transacciones **internacionales** son el 0,7% del total pero tienen **5,58%** de fraude: **Italia** (65,0%) y **Haití** (95,8%). En EE. UU. la tasa es 0,02%. |
+| ¿Qué categorías de comercio? | Con al menos 10.000 etiquetadas: **Passenger Railways (2,00%)**, Gardening Supplies (1,28%), Industrial Equipment (1,22%), Digital Goods (1,07%) y Semiconductors (1,05%). En volumen, **Department Stores** aporta 2.251 fraudes (16,9%). |
+| ¿Cómo pesa el monto? | La tasa sube con el ticket: **1,63%** en compras de **$1.000 o más** frente a **0,08%** en las de $10–50. Las devoluciones son el 5,0% de las transacciones y restan $67,5 millones. |
+| ¿Cuándo ocurre? | En **oleadas**: 39 de 118 meses sin ningún fraude; el pico es **diciembre de 2015** (423 fraudes). Pasó de ser casi todo **online** (2010–2016) a casi todo **internacional** (2017–2019). Por hora, el máximo es a las 10:00–11:00 y el mínimo a las 22:00. |
+| ¿Los errores de validación son señal de fraude? | Sí, aunque son raros (1,6% de las transacciones): **Bad CVV 3,40%**, Bad Expiration 1,32% y Bad Card Number 1,13%. |
+| ¿Importan el cliente y la tarjeta? | Las diferencias son moderadas: 65+ años 0,171% frente a 25–34 (0,120%); **Debit (Prepaid) 0,225%** y **Discover 0,213%**. |
+| ¿Se puede priorizar con reglas simples? | *Online o internacional* marca el **12,4%** de las transacciones etiquetadas y detecta el **90,7%** de los fraudes, pero con precisión de 1,10% (el fraude es raro). Sirve para **priorizar** revisión manual, no como filtro automático. |
 
-## Modelo de detección
+### Gráficos
 
-Split temporal estricto: entrenamiento 2010–2017 (todos los fraudes + 600.000 no fraude muestreados = 610.343 filas),
-validación 2018 completa (934.599 filas, 1.629 fraudes) y test 2019 hasta octubre (777.339 filas, 1.360 fraudes).
-El modelo y el umbral se eligen solo con validación.
-
-| Modelo | PR-AUC val. | PR-AUC test | ROC-AUC test | Recall @F1 | Precisión @F1 | F1 test | Umbral | Alertas test |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Regresión Logística** (elegida) | **0,6650** | **0,7198** | 0,9987 | 79,6% | 60,0% | 0,684 | 0,9984 | 1.805 (0,232%) |
-| HistGradientBoosting | 0,5667 | 0,5848 | 0,9978 | 63,7% | 60,1% | 0,619 | 0,9766 | 1.440 (0,185%) |
-
-- La prevalencia de fraude en test es 0,175%; el PR-AUC del modelo (0,7198) la supera ~400 veces.
-- El umbral es una decisión de negocio: con 0,9984 el modelo emite 1.805 alertas y detecta 1.083 de 1.360 fraudes;
-  con 0,5 dispararía 44.620 alertas; con el umbral de recall ≥80% (0,9978) detecta 1.155 fraudes (84,9%) con 2.139 alertas.
-- Importancia por permutación: dominan **estado/país del comercio** (0,897) y **categoría MCC** (0,182); monto, día y
-  hora quedan absorbidos por su correlación con esas variables.
-
-| Exploración | Modelo |
+| | |
 |---|---|
-| ![Fraude por canal](images/02_fraude_canal.png) | ![Importancia de variables](images/13_importancia_variables.png) |
+| ![Fraude mensual](images/01_fraude_mensual.png) | ![Tasa de fraude por canal y ubicación](images/02_fraude_canal_ubicacion.png) |
+| ![Categorías con mayor tasa de fraude](images/03_fraude_categorias.png) | ![Tasa de fraude por rango de monto y hora](images/04_fraude_monto_hora.png) |
 
-## SQL Server
+## Consultas SQL
 
-La base `FraudAnalytics` en `.\SQLEXPRESS` contiene `dbo.fact_transactions` (13.305.915 filas), las dimensiones
-`dim_users`, `dim_cards`, `dim_mcc`, `dim_channel` y `dim_date`, y las consultas de negocio en
-[`sql/consultas_fraude.sql`](sql/consultas_fraude.sql) (resumen general, fraude por año, canal, MCC, estado, hora, tarjeta,
-clientes y calidad). La salida real está en [`sql/resultados_consultas.txt`](sql/resultados_consultas.txt).
+- [`sql/01_crear_tablas.sql`](sql/01_crear_tablas.sql): crea la base `FraudAnalytics`, carga los seis CSV de `data/clean/` con `BULK INSERT` y agrega llaves primarias, foráneas, un `CHECK` sobre `is_fraud` e índices.
+- [`sql/02_consultas.sql`](sql/02_consultas.sql): 23 consultas de negocio organizadas en 7 bloques. La salida completa está en [`sql/resultados_consultas.txt`](sql/resultados_consultas.txt).
 
-```powershell
-sqlcmd -S .\SQLEXPRESS -E -C -d FraudAnalytics -i sql\consultas_fraude.sql
-```
+| Bloque | Qué responde | Técnicas |
+|---|---|---|
+| 1. Indicadores generales | volumen, monto, cobertura de etiquetas, tasa de fraude y ticket promedio | agregaciones y `NULL` (sin etiqueta) |
+| 2. Tiempo | fraude por año, evolución mensual, ranking de meses, hora y día de la semana | `LAG`, media móvil con `AVG() OVER`, `RANK()`, `DATEFROMPARTS` |
+| 3. Canal y ubicación | tasa por canal, tipo de ubicación, países, estados y ciudades | `JOIN`, `CASE`, `SUM() OVER ()` |
+| 4. Categorías | top 12 por tasa (≥ 10.000 etiquetadas), top 10 por fraudes y Pareto | `HAVING`, `ROW_NUMBER()`, suma acumulada |
+| 5. Monto y errores | tasa por rango de monto y por error de validación | `CASE`, `COALESCE`, `HAVING` |
+| 6. Cliente y tarjeta | tipo y marca de tarjeta, edad, cuartil de ingreso, top clientes y comercios | `NTILE(4)`, `RANK()`, joins |
+| 7. Reglas simples | transacciones marcadas, recall y precisión de cada regla | CTE + `UNION ALL` |
 
-## Power BI
+## Dashboard en Power BI
 
-En [`powerbi/`](powerbi/README.md) están el modelo estrella en CSV (`modelo_estrella/`, con una muestra reproducible de
-100.000 transacciones), las medidas DAX (`medidas.dax`), el tema de colores (`tema_fraude.json`) y la guía paso a paso
-para armar las páginas de Resumen ejecutivo y Patrones de riesgo.
+La carpeta [`dashboard/`](dashboard) tiene la guía completa, 25 medidas DAX comentadas, un tema de colores y la vista previa de la página *Resumen*:
+
+- [`dashboard/guia_dashboard_powerbi.md`](dashboard/guia_dashboard_powerbi.md): modelo, relaciones, columnas necesarias y visuales de las 3 páginas.
+- [`dashboard/medidas_dax.txt`](dashboard/medidas_dax.txt): medidas de volumen, fraude, tiempo, participación y ranking.
+- [`dashboard/tema_fraude.json`](dashboard/tema_fraude.json): paleta para *Vista → Temas*.
+
+**Nota:** el `.pbix` no se incluye porque Power BI Desktop no estaba instalado en el equipo donde se armó el proyecto. Se construye en 15–20 minutos con la guía y se guarda como `dashboard/dashboard_fraude.pbix`.
 
 ## Cómo ejecutarlo
 
-1. Clona o descarga el repositorio y ábrelo como carpeta en **Visual Studio Code**.
+1. Descarga los 5 archivos del dataset desde Kaggle y colócalos en `data/raw/` con sus nombres originales.
 2. Instala las dependencias:
    ```bash
    pip install -r requirements.txt
    ```
-3. Descarga el dataset de Kaggle y copia los 5 archivos a `data/raw/`.
-4. Ejecuta el pipeline (genera dimensiones, marts, figuras, resultados y el modelo):
+3. Ejecuta los notebooks en orden (en VS Code, elige el kernel de Python y pulsa **Run All**):
+   - `notebooks/01_limpieza_datos.ipynb`: procesa las transacciones por lotes de 1.000.000 de filas y genera los seis CSV de `data/clean/`.
+   - `notebooks/02_exploracion_datos.ipynb`: análisis y 4 gráficos en `images/`. Carga las 13,3 millones de filas en memoria, así que conviene tener varios GB de RAM libres.
+4. SQL Server (Express). Desde la raíz del proyecto:
    ```bash
-   python -m src.etl
-   python -m src.analytics
-   python -m src.model
+   sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i sql\01_crear_tablas.sql
+   sqlcmd -S .\SQLEXPRESS -E -C -d FraudAnalytics -f 65001 -W -s "|" -i sql\02_consultas.sql -o sql\resultados_consultas.txt
    ```
-5. Abre los notebooks y pulsa **Run All**:
-   - `notebooks/01_analisis_exploratorio.ipynb`: KPIs, evolución anual/mensual, canal, MCC, montos, región, hora, tarjetas, errores y clientes.
-   - `notebooks/02_modelado_fraude.ipynb`: split temporal, comparación de modelos, curvas PR/ROC, umbrales, matriz de confusión e importancia.
+   Si tu proyecto está en otra carpeta, ajusta las rutas de los `BULK INSERT` en `sql/01_crear_tablas.sql`. También puedes ejecutar ambos scripts desde SSMS.
+5. Sigue `dashboard/guia_dashboard_powerbi.md` para armar el tablero en Power BI Desktop.
 
-Los notebooks ya están ejecutados con sus salidas y leen los resultados versionados en `data/processed/` e `images/`;
-para correrlos no necesitas descargar los 1,35 GB de datos crudos.
+## Limitaciones
+
+- **Dataset sintético:** los patrones extremos (Italia y Haití con 65–96% de fraude, meses sin ningún caso) no deben leerse como evidencia del mundo real.
+- **Etiquetas incompletas:** 33,0% de las transacciones no tiene etiqueta; las tasas asumen que eso no sesga el riesgo.
+- **Cambio temporal:** la tasa anual y el tipo de fraude cambian mucho entre años; los promedios de todo el período ocultan esas diferencias.
+- **Asociación, no causalidad:** que un canal, una categoría o un error se asocien al fraude no significa que lo causen.
+- **Montos:** se conservan las devoluciones (monto negativo) y las transacciones de $0.
+- **Alcance:** el proyecto describe y prioriza; no entrena un modelo predictivo ni mide el costo de los falsos positivos.
 
 ## Estructura del repositorio
 
 ```text
 ├── README.md
 ├── requirements.txt
-├── notebooks/
-│   ├── 01_analisis_exploratorio.ipynb
-│   └── 02_modelado_fraude.ipynb
-├── src/
-│   ├── config.py          # rutas y parámetros
-│   ├── etl.py             # DuckDB: limpieza, dimensiones, marts y muestra Power BI
-│   ├── analytics.py       # figuras del EDA y hallazgos
-│   └── model.py           # regresión logística, HistGradientBoosting y métricas
 ├── data/
-│   ├── raw/               # dataset de Kaggle (no versionado)
-│   ├── interim/           # Parquet limpio y CSV para SQL (no versionado)
-│   └── processed/         # dimensiones, 13 marts y resultados del modelo (versionados)
-├── images/                # 15 figuras + vista previa del tablero
+│   ├── raw/                      # archivos originales de Kaggle (no se suben)
+│   └── clean/                    # salidas del notebook 01 (no se suben)
+├── notebooks/
+│   ├── 01_limpieza_datos.ipynb   # limpieza y carga de catálogos
+│   └── 02_exploracion_datos.ipynb
 ├── sql/
-│   ├── consultas_fraude.sql
-│   └── resultados_consultas.txt
-└── powerbi/
-    ├── README.md
-    ├── medidas.dax
-    ├── tema_fraude.json
-    └── modelo_estrella/
+│   ├── 01_crear_tablas.sql       # base, BULK INSERT, llaves e índices
+│   ├── 02_consultas.sql          # 23 consultas de negocio
+│   └── resultados_consultas.txt  # salida de las consultas
+├── dashboard/
+│   ├── guia_dashboard_powerbi.md
+│   ├── medidas_dax.txt
+│   ├── tema_fraude.json
+│   └── dashboard_fraude.pbix     # lo generas con la guía
+└── images/
+    ├── 01_fraude_mensual.png … 04_fraude_monto_hora.png   # los genera el notebook 02
+    └── 13_dashboard_powerbi.png  # vista previa de referencia (imagen fija)
 ```
-
-## Limitaciones
-
-- **Dataset sintético:** relaciones extremas como Italia/Haití o la desaparición del fraude online en 2019 no deben
-  interpretarse como evidencia del mundo real.
-- 33% de las transacciones no tienen etiqueta; las tasas asumen que el etiquetado faltante no sesga el riesgo.
-- **Drift temporal fuerte:** el modelo necesita reentrenamiento y monitoreo continuos.
-- Sin variables secuenciales (velocidad, historial reciente) ni catálogo de comercios; `card_on_dark_web` es constante.
-- El modelo es una herramienta de **priorización para revisión manual**, no una decisión automática de bloqueo.
-- El archivo `.pbix` de Power BI no se incluye: el tablero se construye siguiendo la guía de `powerbi/README.md`.
 
 ## Autor
 
-**Edwin Mejia** · [LinkedIn](https://www.linkedin.com/in/edwin-andres-mejia-marin-6a3646368/) ·
-[edwinandresmejiamarin@gmail.com](mailto:edwinandresmejiamarin@gmail.com) ·
-[edwin.mejia@utp.edu.co](mailto:edwin.mejia@utp.edu.co)
+**Edwin Mejia** · [LinkedIn](https://www.linkedin.com/in/edwin-andres-mejia-marin-6a3646368/) · [edwinandresmejiamarin@gmail.com] [edwin.mejia@utp.edu.co]

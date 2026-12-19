@@ -1,21 +1,17 @@
-# Entorno
-.venv/
-venv/
-env/
-__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-
-# Datos crudos e intermedios (pesados)
+# Datos originales de Kaggle (~1,4 GB): se descargan aparte
 data/raw/*
 !data/raw/.gitkeep
-data/interim/*
-!data/interim/.gitkeep
 
-# Modelos entrenados
-models/
+# Archivos limpios generados por el notebook 01 (~1,8 GB): se regeneran ejecutándolo
+data/clean/*
+!data/clean/.gitkeep
 
-# Logs y sistema operativo
-*.log
+# Entorno y archivos temporales
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+venv/
 .DS_Store
 Thumbs.db
+
+*.pbix
