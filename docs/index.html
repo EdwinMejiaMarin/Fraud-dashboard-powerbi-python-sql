@@ -88,12 +88,12 @@ Plotly.newPlot('amount', [
 const cats = D.categories_count.slice().reverse();
 Plotly.newPlot('category', [
   {type:'bar', orientation:'h', x:cats.map(x=>x.fraud), y:cats.map(x=>x.category), marker:{color:'rgba(248,81,73,.7)'}, customdata:cats.map(x=>x.rate), hovertemplate:'%{y}<br>%{x:,} frauds<br>Rate %{customdata:.2f}%<extra></extra>'}
-], layout({margin:{l:170,r:20,t:10,b:42}, xaxis:{title:{text:'Fraud count', font:{size:11}}}}), CFG);
+], layout({margin:{l:230,r:20,t:10,b:42}, xaxis:{title:{text:'Fraud count', font:{size:11}}}}), CFG);
 
 const co = D.countries_rate.slice(0,8).slice().reverse();
 Plotly.newPlot('countries', [
   {type:'bar', orientation:'h', x:co.map(x=>x.rate), y:co.map(x=>x.country), marker:{color:'rgba(210,153,34,.75)'}, text:co.map(x=>x.rate.toFixed(1)+'%'), textposition:'outside', textfont:{size:10,color:'#8b949e'}, customdata:co.map(x=>x.fraud), hovertemplate:'%{y}<br>Rate %{x:.2f}%<br>%{customdata:,} frauds<extra></extra>'}
-], layout({margin:{l:95,r:36,t:10,b:42}, xaxis:{title:{text:'Fraud rate (%)', font:{size:11}}}}), CFG);
+], layout({margin:{l:140,r:36,t:10,b:42}, xaxis:{title:{text:'Fraud rate (%)', font:{size:11}}}}), CFG);
 
 Plotly.newPlot('hours', [
   {type:'scatter', mode:'lines+markers', x:D.hours.map(x=>x.hour), y:D.hours.map(x=>x.rate), line:{color:'#58a6ff', width:2}, marker:{size:5}, hovertemplate:'%{x}<br>Rate %{y:.3f}%<extra></extra>'}
