@@ -5,6 +5,8 @@
 ![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?logo=powerbi&logoColor=black)
 ![pandas](https://img.shields.io/badge/pandas-13.3M%20transactions-150458?logo=pandas&logoColor=white)
 
+**Live demo:** [Open the interactive fraud analytics dashboard](https://edwinmejiamarin.github.io/Fraud-dashboard-powerbi-python-sql/) — fraud over time, channel, ticket size, category, country and hour (static GitHub Pages demo, no install required).
+
 ![Fraud dashboard in Power BI](images/13_dashboard_powerbi.png)
 
 End-to-end fraud analytics on **13,305,915 card transactions** (2010–2019, synthetic Kaggle dataset): cleaning and exploration in pandas, 23 business queries in SQL Server and a three-page **Power BI** dashboard design. The analysis answers three questions: *where is fraud concentrated, how does it evolve over time, and can simple rules prioritise manual review?*
